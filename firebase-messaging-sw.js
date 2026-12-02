@@ -11,13 +11,19 @@ var mesajlasma = firebase.messaging();
 
 mesajlasma.onBackgroundMessage(function (yuk) {
   var d = (yuk && yuk.data) || {};
-  return self.registration.showNotification(d.baslik || 'BELTUR Koordinasyon', {
+  // Uygulama penceresi açıksa (küçültülmüş olsa da) ekranı yenilesin; kişi bildirime tıklayana kadar veri hazır olur.
+  var yenile = self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (pencereler) {
+    pencereler.forEach(function (p) {
+      if (p.url.indexOf(self.registration.scope) === 0) p.postMessage({ tip: 'yenile' });
+    });
+  }).catch(function () {});
+  return Promise.all([self.registration.showNotification(d.baslik || 'BELTUR Koordinasyon', {
     body: d.mesaj || '',
     icon: 'simge-v3-192.png',
     badge: 'simge-v3-192.png',
     tag: d.isId || ('b' + Date.now()),
     data: { link: d.link || '', isId: d.isId || '' }
-  });
+  }), yenile]);
 });
 
 self.addEventListener('notificationclick', function (e) {

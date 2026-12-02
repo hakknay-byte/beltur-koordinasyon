@@ -114,6 +114,8 @@
 
   function onMesaj(yuk) {
     var d = (yuk && yuk.data) || {};
+    // Her bildirimde portal ekranı da hemen yenilenir (90 saniyelik düzenli yenilemeyi beklemez).
+    portalaGonder({ tip: 'yenile' });
     if (!durum.kayit) return;
     durum.kayit.showNotification(d.baslik || 'BELTUR Koordinasyon', {
       body: d.mesaj || '',
@@ -170,6 +172,7 @@
   function swMesaji(e) {
     var d = e && e.data;
     if (d && d.tip === 'isAc' && d.isId) portalaGonder({ tip: 'isAc', isId: d.isId });
+    else if (d && d.tip === 'yenile') portalaGonder({ tip: 'yenile' });
   }
 
   function baslat() {
